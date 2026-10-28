@@ -4,6 +4,7 @@
 #define DRIVER_TAG 'RWAn'
 
 VOID DriverUnload(PDRIVER_OBJECT);
+NTSTATUS RWAnyCreateClose(PDEVICE_OBJECT, PIRP);
 
 NTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
 {
@@ -57,4 +58,13 @@ VOID DriverUnload(PDRIVER_OBJECT DriverObject)
 	UNICODE_STRING symbolicLinkName = RTL_CONSTANT_STRING(L"\\DosDevices\\RWAny");
 	IoDeleteSymbolicLink(&symbolicLinkName);
 	IoDeleteDevice(DriverObject->DeviceObject);
+}
+
+NTSTATUS RWAnyCreateClose(PDEVICE_OBJECT DeviceObject, PIRP Irp)
+{
+	UNREFERENCED_PARAMETER(DeviceObject);
+	Irp->IoStatus.Status = STATUS_SUCCESS;
+	Irp->IoStatus.Information = 0;
+	IoCompleteRequest(Irp, IO_NO_INCREMENT);
+	return STATUS_SUCCESS;
 }
