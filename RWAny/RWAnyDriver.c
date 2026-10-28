@@ -54,6 +54,7 @@ NTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
 
 VOID DriverUnload(PDRIVER_OBJECT DriverObject)
 {
-	UNREFERENCED_PARAMETER(DriverObject);
-	// Cleanup code can go here
+	UNICODE_STRING symbolicLinkName = RTL_CONSTANT_STRING(L"\\DosDevices\\RWAny");
+	IoDeleteSymbolicLink(&symbolicLinkName);
+	IoDeleteDevice(DriverObject->DeviceObject);
 }
