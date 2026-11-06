@@ -1,4 +1,5 @@
 #include <ntifs.h>
+#include "RWAnyCommon.h"
 
 #define DRIVER_PREFIX "RWAny: "
 #define DRIVER_TAG 'RWAn'
