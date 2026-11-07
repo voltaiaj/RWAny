@@ -50,6 +50,8 @@ NTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
 	}
 
 	DriverObject->DriverUnload = DriverUnload;
+	DriverObject->MajorFunction[IRP_MJ_CREATE] = RWAnyCreateClose;
+	DriverObject->MajorFunction[IRP_MJ_CLOSE] = RWAnyCreateClose;
 	// Additional driver initialization code can go here
 	return status;
 }
