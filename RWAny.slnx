@@ -6,4 +6,7 @@
   <Project Path="RWAny/RWAny.vcxproj">
     <Deploy />
   </Project>
+  <Project Path="RWAnyClient/RWAnyClient.vcxproj" Id="0f8f2142-ad83-4c11-8074-53a7164a0d72">
+    <Platform Project="x64" />
+  </Project>
 </Solution>
