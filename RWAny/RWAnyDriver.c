@@ -39,6 +39,10 @@ NTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
 		symbolicLinkCreated = TRUE;
 	} while (FALSE);
 
+	DriverObject->DriverUnload = DriverUnload;
+	DriverObject->MajorFunction[IRP_MJ_CREATE] = RWAnyCreateClose;
+	DriverObject->MajorFunction[IRP_MJ_CLOSE] = RWAnyCreateClose;
+
 	if (!NT_SUCCESS(status)) {
 		if (symbolicLinkCreated) {
 			UNICODE_STRING symbolicLinkName = RTL_CONSTANT_STRING(L"\\DosDevices\\RWAny");
@@ -49,10 +53,6 @@ NTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
 		}
 	}
 
-	DriverObject->DriverUnload = DriverUnload;
-	DriverObject->MajorFunction[IRP_MJ_CREATE] = RWAnyCreateClose;
-	DriverObject->MajorFunction[IRP_MJ_CLOSE] = RWAnyCreateClose;
-	// Additional driver initialization code can go here
 	return status;
 }
 
