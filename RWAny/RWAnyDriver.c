@@ -39,10 +39,6 @@ NTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
 		symbolicLinkCreated = TRUE;
 	} while (FALSE);
 
-	DriverObject->DriverUnload = DriverUnload;
-	DriverObject->MajorFunction[IRP_MJ_CREATE] = RWAnyCreateClose;
-	DriverObject->MajorFunction[IRP_MJ_CLOSE] = RWAnyCreateClose;
-
 	if (!NT_SUCCESS(status)) {
 		if (symbolicLinkCreated) {
 			UNICODE_STRING symbolicLinkName = RTL_CONSTANT_STRING(L"\\DosDevices\\RWAny");
@@ -51,7 +47,12 @@ NTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
 		if (DeviceObject) {
 			IoDeleteDevice(DeviceObject);
 		}
+		return status;
 	}
+
+	DriverObject->DriverUnload = DriverUnload;
+	DriverObject->MajorFunction[IRP_MJ_CREATE] = RWAnyCreateClose;
+	DriverObject->MajorFunction[IRP_MJ_CLOSE] = RWAnyCreateClose;
 
 	return status;
 }
