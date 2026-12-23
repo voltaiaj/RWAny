@@ -4,6 +4,19 @@
 #include <stdio.h>
 #include "..\RWAny\RWAnyCommon.h"
 
+void DisplayData(ULONGLONG address, BYTE const* data, DWORD size) {
+	for (DWORD i = 0; i < size; ++i) {
+		if (i % 16 == 0) {
+			printf("\n%016llX: ", address + i);
+		}
+		printf("%02X ", data[i]);
+		if (i % 16 == 15) {
+			printf("\n");
+		}
+	}
+	printf("\n");
+}
+
 int main(int argc, char* argv[])
 {
 	HANDLE hDevice = CreateFileW(L"\\\\.\\RWAny", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
