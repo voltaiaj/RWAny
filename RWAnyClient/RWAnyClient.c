@@ -28,14 +28,38 @@ int main(int argc, char* argv[])
 	ReadWriteData data;
 	data.ProcessId = strtoul(argv[2], NULL, 0);
 	data.Address = strtoull(argv[3], NULL, 0);
+	CHAR mode = toupper(argv[1][0]);
 
+	BYTE buffer[1 << 16];
+	DWORD bytesReturned;
 
-	HANDLE hDevice = CreateFileW(L"\\\\.\\RWAny", GENERIC_READ|GENERIC_WRITE, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (hDevice == INVALID_HANDLE_VALUE) {
-		wprintf(L"Failed to open device. Error: %lu\n", GetLastError());
-		return 1;
+	switch (mode) {
+	case 'R':
+		data.Size = strtoul(argv[4], NULL, 0);
+		if (data.Size > sizeof(buffer)) {
+			printf("Size too large. Max size is %zu bytes.\n", sizeof(buffer));
+			return 1;
+		}
+		HANDLE hDevice = CreateFileW(L"\\\\.\\RWAny", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDevice == INVALID_HANDLE_VALUE) {
+			wprintf(L"Failed to open device. Error: %lu\n", GetLastError());
+			return 1;
+		}
+
+		DeviceIoControl(hDevice, IOCTL_RW_ANY_READ, NULL, 0, buffer, sizeof(buffer), &bytesReturned, NULL);
+		if (bytesReturned == 0) {
+			printf("No data read. Error: %lu\n", GetLastError());
+			CloseHandle(hDevice);
+			return 1;
+		}
+		
+		DisplayData(data.Address, buffer, bytesReturned);
+		CloseHandle(hDevice);
+		break;
+	case 'W':
+		// Handle write operation
+		break;
 	}
-
-	DeviceIoControl(hDevice, IOCTL_RW_ANY_READ, NULL, 0, NULL, 0, NULL, NULL);
+	
 	return 0;
 }

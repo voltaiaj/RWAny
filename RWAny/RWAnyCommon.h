@@ -7,4 +7,5 @@
 typedef struct _ReadWriteData {
 	ULONGLONG Address;
 	ULONG ProcessId;
+	ULONG Size;
 } ReadWriteData;
