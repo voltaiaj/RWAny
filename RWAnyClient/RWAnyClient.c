@@ -19,12 +19,23 @@ void DisplayData(ULONGLONG address, BYTE const* data, DWORD size) {
 
 int main(int argc, char* argv[])
 {
-	HANDLE hDevice = CreateFileW(L"\\\\.\\RWAny", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (argc < 5) {
+		printf("Usage: RWAnyClient.exe <Read/Write> <ProcessId> <Address> <Size|Data>\n");
+		return 1;
+
+	}
+
+	ReadWriteData data;
+	data.ProcessId = strtoul(argv[2], NULL, 0);
+	data.Address = strtoull(argv[3], NULL, 0);
+
+
+	HANDLE hDevice = CreateFileW(L"\\\\.\\RWAny", GENERIC_READ|GENERIC_WRITE, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hDevice == INVALID_HANDLE_VALUE) {
 		wprintf(L"Failed to open device. Error: %lu\n", GetLastError());
 		return 1;
 	}
 
-	DeviceIoControl(hDevice, IOCTL_RW_ANY_SET, NULL, 0, NULL, 0, NULL, NULL);
+	DeviceIoControl(hDevice, IOCTL_RW_ANY_READ, NULL, 0, NULL, 0, NULL, NULL);
 	return 0;
 }

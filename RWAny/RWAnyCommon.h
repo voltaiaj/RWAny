@@ -4,7 +4,7 @@
 #define IOCTL_RW_ANY_READ  CTL_CODE(RW_ANY_DEVICE, 0x800, METHOD_OUT_DIRECT, FILE_ANY_ACCESS)
 #define IOCTL_RW_ANY_WRITE CTL_CODE(RW_ANY_DEVICE, 0x801, METHOD_IN_DIRECT, FILE_ANY_ACCESS)
 
-struct ReadWriteData {
+typedef struct _ReadWriteData {
 	ULONGLONG Address;
 	ULONG ProcessId;
-};
+} ReadWriteData;

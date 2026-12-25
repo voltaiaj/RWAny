@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="RWAnyClient.cpp">
+    <ClCompile Include="RWAnyClient.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
