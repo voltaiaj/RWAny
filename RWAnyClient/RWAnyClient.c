@@ -58,6 +58,16 @@ int main(int argc, char* argv[])
 		break;
 	case 'W':
 		// Handle write operation
+		for (int i = 0; i < argc - 4; ++i) {
+			buffer[i] = (BYTE)strtoul(argv[4 + i], NULL, 0);
+		}
+		HANDLE hDeviceWrite = CreateFileW(L"\\\\.\\RWAny", GENERIC_WRITE, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDeviceWrite == INVALID_HANDLE_VALUE) {
+			wprintf(L"Failed to open device for writing. Error: %lu\n", GetLastError());
+			return 1;
+		}
+		DeviceIoControl(hDeviceWrite, IOCTL_RW_ANY_WRITE, buffer, argc - 4, NULL, 0, &bytesReturned, NULL);
+		CloseHandle(hDeviceWrite);
 		break;
 	}
 	
