@@ -6,6 +6,7 @@
 
 VOID DriverUnload(PDRIVER_OBJECT);
 NTSTATUS RWAnyCreateClose(PDEVICE_OBJECT, PIRP);
+NTSTATUS OnDeviceControl(PDEVICE_OBJECT, PIRP);
 
 NTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
 {
@@ -53,6 +54,7 @@ NTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
 	DriverObject->DriverUnload = DriverUnload;
 	DriverObject->MajorFunction[IRP_MJ_CREATE] = RWAnyCreateClose;
 	DriverObject->MajorFunction[IRP_MJ_CLOSE] = RWAnyCreateClose;
+	DriverObject->MajorFunction[IRP_MJ_DEVICE_CONTROL] = OnDeviceControl;
 
 	return status;
 }
@@ -71,4 +73,63 @@ NTSTATUS RWAnyCreateClose(PDEVICE_OBJECT DeviceObject, PIRP Irp)
 	Irp->IoStatus.Information = 0;
 	IoCompleteRequest(Irp, IO_NO_INCREMENT);
 	return STATUS_SUCCESS;
+}
+
+NTSTATUS OnDeviceControl(PDEVICE_OBJECT DeviceObject, PIRP Irp)
+{
+	UNREFERENCED_PARAMETER(DeviceObject);
+	PIO_STACK_LOCATION stack = IoGetCurrentIrpStackLocation(Irp);
+	NTSTATUS status = STATUS_SUCCESS;
+	switch (stack->Parameters.DeviceIoControl.IoControlCode) {
+	case IOCTL_RW_ANY_READ:
+	case IOCTL_RW_ANY_WRITE:
+		if (stack->Parameters.DeviceIoControl.InputBufferLength < sizeof(ReadWriteData) || stack->Parameters.DeviceIoControl.OutputBufferLength == 0) {
+			status = STATUS_BUFFER_TOO_SMALL;
+			break;
+		}
+		if ((ReadWriteData*)Irp->AssociatedIrp.SystemBuffer == NULL) {
+			status = STATUS_INVALID_PARAMETER;
+			break;
+		}
+		NT_ASSERT(Irp->MdlAddress);
+		PVOID buffer = MmGetSystemAddressForMdlSafe(Irp->MdlAddress, NormalPagePriority);
+		if (buffer == NULL) {
+			status = STATUS_INSUFFICIENT_RESOURCES;
+			break;
+		}
+
+		PEPROCESS targetProcess;
+		status = PsLookupProcessByProcessId(UlongToHandle(((ReadWriteData*)Irp->AssociatedIrp.SystemBuffer)->ProcessId), &targetProcess);
+		if (!NT_SUCCESS(status)) {
+			break;
+		}
+
+		KAPC_STATE apcState;
+		KeStackAttachProcess(targetProcess, &apcState);
+		__try {
+			__try {
+				if (stack->Parameters.DeviceIoControl.IoControlCode == IOCTL_RW_ANY_READ) {
+					RtlCopyMemory(buffer, (PVOID)((ReadWriteData*)Irp->AssociatedIrp.SystemBuffer)->Address, ((ReadWriteData*)Irp->AssociatedIrp.SystemBuffer)->Size);
+					Irp->IoStatus.Information = ((ReadWriteData*)Irp->AssociatedIrp.SystemBuffer)->Size;
+				}
+				else if (stack->Parameters.DeviceIoControl.IoControlCode == IOCTL_RW_ANY_WRITE) {
+					RtlCopyMemory((PVOID)((ReadWriteData*)Irp->AssociatedIrp.SystemBuffer)->Address, buffer, stack->Parameters.DeviceIoControl.InputBufferLength);
+					Irp->IoStatus.Information = stack->Parameters.DeviceIoControl.InputBufferLength;
+				}
+			}
+			__except (EXCEPTION_EXECUTE_HANDLER) {
+				status = GetExceptionCode();
+			}
+		}
+		__finally {
+			KeUnstackDetachProcess(&apcState);
+		}
+		break;
+	default:
+		status = STATUS_INVALID_DEVICE_REQUEST;
+		break;
+	}
+	Irp->IoStatus.Status = status;
+	IoCompleteRequest(Irp, IO_NO_INCREMENT);
+	return status;
 }
