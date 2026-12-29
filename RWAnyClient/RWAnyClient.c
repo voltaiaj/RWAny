@@ -46,7 +46,7 @@ int main(int argc, char* argv[])
 			return 1;
 		}
 
-		if (DeviceIoControl(hDevice, IOCTL_RW_ANY_READ, NULL, 0, buffer, data.Size, &bytesReturned, NULL)) {
+		if (DeviceIoControl(hDevice, IOCTL_RW_ANY_READ, &data, sizeof(ReadWriteData), buffer, data.Size, &bytesReturned, NULL)) {
 			if (bytesReturned == 0) {
 				printf("No data read. Error: %lu\n", GetLastError());
 				CloseHandle(hDevice);
