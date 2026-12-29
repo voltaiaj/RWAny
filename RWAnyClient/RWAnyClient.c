@@ -46,16 +46,23 @@ int main(int argc, char* argv[])
 			return 1;
 		}
 
-		DeviceIoControl(hDevice, IOCTL_RW_ANY_READ, NULL, 0, buffer, data.Size, &bytesReturned, NULL);
-		if (bytesReturned == 0) {
-			printf("No data read. Error: %lu\n", GetLastError());
+		if (DeviceIoControl(hDevice, IOCTL_RW_ANY_READ, NULL, 0, buffer, data.Size, &bytesReturned, NULL)) {
+			if (bytesReturned == 0) {
+				printf("No data read. Error: %lu\n", GetLastError());
+				CloseHandle(hDevice);
+				return 1;
+			}
+
+			DisplayData(data.Address, buffer, bytesReturned);
+			CloseHandle(hDevice);
+			break;
+		}
+		else {
+			printf("Failed to read data. Error: %lu\n", GetLastError());
 			CloseHandle(hDevice);
 			return 1;
 		}
 		
-		DisplayData(data.Address, buffer, bytesReturned);
-		CloseHandle(hDevice);
-		break;
 	case 'W':
 		// Handle write operation
 		for (int i = 0; i < argc - 4; ++i) {
