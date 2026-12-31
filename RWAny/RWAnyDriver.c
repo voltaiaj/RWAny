@@ -113,7 +113,7 @@ NTSTATUS OnDeviceControl(PDEVICE_OBJECT DeviceObject, PIRP Irp)
 					Irp->IoStatus.Information = ((ReadWriteData*)Irp->AssociatedIrp.SystemBuffer)->Size;
 				}
 				else if (stack->Parameters.DeviceIoControl.IoControlCode == IOCTL_RW_ANY_WRITE) {
-					RtlCopyMemory((PVOID)((ReadWriteData*)Irp->AssociatedIrp.SystemBuffer)->Address, buffer, stack->Parameters.DeviceIoControl.InputBufferLength);
+					RtlCopyMemory((PVOID)((ReadWriteData*)Irp->AssociatedIrp.SystemBuffer)->Address, buffer, stack->Parameters.DeviceIoControl.OutputBufferLength);
 					Irp->IoStatus.Information = stack->Parameters.DeviceIoControl.InputBufferLength;
 				}
 			}

@@ -73,7 +73,11 @@ int main(int argc, char* argv[])
 			wprintf(L"Failed to open device for writing. Error: %lu\n", GetLastError());
 			return 1;
 		}
-		DeviceIoControl(hDeviceWrite, IOCTL_RW_ANY_WRITE, buffer, argc - 4, NULL, 0, &bytesReturned, NULL);
+		if (!DeviceIoControl(hDeviceWrite, IOCTL_RW_ANY_WRITE, &data, sizeof(ReadWriteData), buffer, argc - 4, &bytesReturned, NULL)) {
+			printf("Failed to write data. Error: %lu\n", GetLastError());
+			CloseHandle(hDeviceWrite);
+			return 1;
+		}
 		CloseHandle(hDeviceWrite);
 		break;
 	}
